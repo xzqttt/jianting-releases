@@ -1,0 +1,19 @@
+{
+  "name": "简听",
+  "version": "2.2.0",
+  "version_code": 22,
+  "updated_at": "2026-12-30 18:22:29 +0800",
+  "apk": {
+    "filename": "jianting-2.2.0.apk",
+    "bytes": 161123,
+    "mib": 0.154,
+    "sha256": "a4d18b159ea645eed846ba22f596c02b906467979a7fa8ef9f709e02f2547bf4",
+    "tos_url": "https://ark-auto-2102112654-cn-beijing-default.tos-cn-beijing.volces.com/simple-music-player/releases/v2.2.0/b22/jianting-2.2.0.apk",
+    "pages_url": "https://xzqttt.github.io/jianting-releases/downloads/jianting-2.2.0.apk",
+    "github_url": "https://github.com/xzqttt/jianting-releases/releases/download/v2.2.0/jianting-2.2.0.apk",
+    "mirror_ghfast": "https://ghfast.top/https://github.com/xzqttt/jianting-releases/releases/download/v2.2.0/jianting-2.2.0.apk",
+    "mirror_ghproxy": "https://gh-proxy.com/https://github.com/xzqttt/jianting-releases/releases/download/v2.2.0/jianting-2.2.0.apk",
+    "release_title": "官网双通道发布、应用内自动更新与全量防回归门禁",
+    "release_notes": "• 新增零依赖应用内自动更新引擎（火山 TOS 主通道 + GitHub Pages 备通道），支持 Wi-Fi 自动预下载、SHA-256 与签名证书双重校验及一键覆盖安装。\n• 上线简听独立发布官网，提供最新版本、更新日志、校验哈希与多线路直连下载。\n• 长按左上角「简听」标题可随时手动检查更新；无新版本时零视觉占位。\n• 新增分层质量门禁脚本 tools/run_gate.py（构建契约 + 全量单测 + 模拟器回归 + 真机只读冒烟）。"
+  }
+}
