@@ -1,19 +1,19 @@
 {
   "name": "简听",
-  "version": "2.3.0",
-  "version_code": 23,
-  "updated_at": "2026-12-30 18:29:44 +0800",
+  "version": "2.4.0",
+  "version_code": 24,
+  "updated_at": "2026-12-30 18:33:51 +0800",
   "apk": {
-    "filename": "jianting-2.3.0.apk",
-    "bytes": 169315,
-    "mib": 0.161,
-    "sha256": "bf5d4df292585dad43a00a3818c3c9e78f50d7f4df4ebb7dd61b361fb1de6c82",
-    "tos_url": "https://ark-auto-2102112654-cn-beijing-default.tos-cn-beijing.volces.com/simple-music-player/releases/v2.3.0/b23/jianting-2.3.0.bin",
-    "pages_url": "https://xzqttt.github.io/jianting-releases/downloads/jianting-2.3.0.apk",
-    "github_url": "https://github.com/xzqttt/jianting-releases/releases/download/v2.3.0/jianting-2.3.0.apk",
-    "mirror_ghfast": "https://ghfast.top/https://github.com/xzqttt/jianting-releases/releases/download/v2.3.0/jianting-2.3.0.apk",
-    "mirror_ghproxy": "https://gh-proxy.com/https://github.com/xzqttt/jianting-releases/releases/download/v2.3.0/jianting-2.3.0.apk",
-    "release_title": "专辑封面流光主题、呼吸感双语歌词、柔化淡入淡出与睡眠定时",
-    "release_notes": "• 异步提取音频内嵌专辑封面（LRU 内存 + SHA-256 磁盘缓存，零主线程 IO），动态生成满足深色可读性对比度的沉浸背景与首页播控卡片流光，同步更新锁屏、通知与桌面小组件封面。\n• 全屏与内嵌歌词新增顶部/底部渐隐边缘、随距离递减透明度层级、双语翻译行弱化排版，并在全屏歌词顶部新增一键喜欢 ♥ 按钮。\n• 新增 120ms 柔化淡入与 100ms 柔化淡出，每步严格受限于 PrivateOutputGate 耳机隐私锁，绝不在路由未确认前出声。\n• 新增轻量睡眠定时（15/30/45/60 分钟倒计时最后 10 秒柔和衰减，或播完本首停止），通过歌曲 ⋮ 菜单设置，首页零多余占位。"
+    "filename": "jianting-2.4.0.apk",
+    "bytes": 177758,
+    "mib": 0.17,
+    "sha256": "4d48279cfda1d277ae6b82705ebe3fa1718899cd8eb26bb8e04fcef0fe0b27a6",
+    "tos_url": "https://ark-auto-2102112654-cn-beijing-default.tos-cn-beijing.volces.com/simple-music-player/releases/v2.4.0/b24/jianting-2.4.0.bin",
+    "pages_url": "https://xzqttt.github.io/jianting-releases/downloads/jianting-2.4.0.apk",
+    "github_url": "https://github.com/xzqttt/jianting-releases/releases/download/v2.4.0/jianting-2.4.0.apk",
+    "mirror_ghfast": "https://ghfast.top/https://github.com/xzqttt/jianting-releases/releases/download/v2.4.0/jianting-2.4.0.apk",
+    "mirror_ghproxy": "https://gh-proxy.com/https://github.com/xzqttt/jianting-releases/releases/download/v2.4.0/jianting-2.4.0.apk",
+    "release_title": "尝鲜理由直显与全屏保留/放弃、瞬时本地搜索转在线与 4×2 大号小组件",
+    "release_notes": "• 每日尝鲜卡片内联显示推荐理由（普通曲库零增高），全屏歌词底部新增「放弃 / 保留到曲库」操作条（放弃保留二次确认）。\n• 搜索页复用内存热曲库实现秒开本地筛选，本地 0 命中一键切换在线搜索，点击全屏歌词歌手或菜单项可一键筛选该歌手全部本地歌。\n• 桌面音乐小组件支持 4×1 紧凑与 4×2 扩展自适应（大封面、双行同步/双语歌词、直接喜欢 ♥ 按钮）。"
   }
 }
