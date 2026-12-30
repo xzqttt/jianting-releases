@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>简听 · 原生离线本地音乐播放器</title>
+  <meta name="description" content="简听是一款零第三方运行时依赖的原生中文本地音乐播放器，支持离线播放、大字同步歌词、本地伴奏、USB 双向同步、耳机隐私保护与自动更新。" />
+  <style>
+    :root {
+      --bg: #101419;
+      --bg-soft: #151b22;
+      --card: #1a2128;
+      --card-hi: #222b34;
+      --line: #2d3843;
+      --text: #eff0ee;
+      --muted: #919da4;
+      --accent: #f4ad76;
+      --accent-dark: #101419;
+      --ok: #8fd19e;
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: radial-gradient(900px 520px at 80% -10%, rgba(244,173,118,.14), transparent 62%),
+                  radial-gradient(700px 420px at 10% 10%, rgba(74,112,138,.12), transparent 60%),
+                  var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.55;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 28px 20px 64px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; margin-bottom: 36px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .disc {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: radial-gradient(circle at center, var(--bg) 0 18%, var(--accent) 18% 42%, var(--card) 42% 62%, #2c353e 62% 66%, var(--bg-soft) 66% 100%);
+      border: 2px solid var(--accent);
+      box-shadow: 0 8px 24px rgba(0,0,0,.35);
+    }
+    .brand h1 { margin: 0; font-size: 24px; letter-spacing: .04em; }
+    .brand span { display: block; color: var(--muted); font-size: 12px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px;
+      background: var(--card); border: 1px solid var(--line);
+      font-size: 12px; color: var(--muted);
+    }
+    .pill strong { color: var(--accent); font-weight: 600; }
+
+    .hero {
+      background: linear-gradient(135deg, #272f35 0%, #181f26 70%);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: 32px 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 18px 48px rgba(0,0,0,.36);
+    }
+    .hero h2 { margin: 0 0 10px; font-size: clamp(26px, 4.6vw, 38px); line-height: 1.22; }
+    .hero p.lead { margin: 0 0 22px; color: var(--muted); font-size: 15px; max-width: 680px; }
+    .cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: var(--accent); color: var(--accent-dark);
+      font-weight: 700; font-size: 15px; padding: 13px 24px;
+      border-radius: 14px; border: none; cursor: pointer;
+      transition: transform .12s ease, opacity .12s ease;
+    }
+    .btn-primary:hover { opacity: .94; text-decoration: none; transform: translateY(-1px); }
+    .btn-ghost {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 12px 16px; border-radius: 14px;
+      background: var(--card); border: 1px solid var(--line);
+      color: var(--text); font-size: 13px; cursor: pointer;
+    }
+    .btn-ghost:hover { background: var(--card-hi); text-decoration: none; }
+    .meta-line { display: flex; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: 12px; }
+    .mirrors { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; font-size: 12px; color: var(--muted); }
+    .hash-box {
+      margin-top: 18px; padding: 10px 14px; border-radius: 12px;
+      background: rgba(16,20,25,.7); border: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--muted);
+    }
+    .hash-box span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .copy-btn {
+      flex-shrink: 0; border: 1px solid var(--line); background: var(--card);
+      color: var(--accent); font-size: 11px; padding: 4px 10px; border-radius: 8px; cursor: pointer;
+    }
+
+    .card {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 22px; margin-bottom: 18px;
+    }
+    .card h3 { margin: 0 0 12px; font-size: 17px; }
+    .notes { white-space: pre-wrap; color: var(--text); font-size: 14px; line-height: 1.7; margin: 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .feat { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+    .feat h4 { margin: 0 0 6px; font-size: 15px; color: var(--accent); }
+    .feat p { margin: 0; color: var(--muted); font-size: 13px; }
+    .steps { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+    .steps li { margin-bottom: 6px; }
+    footer { text-align: center; color: var(--muted); font-size: 12px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .badge-ok { color: var(--ok); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="disc" aria-hidden="true"></div>
+        <div>
+          <h1>简听</h1>
+          <span>Simple Music Player · 原生离线本地音乐播放器</span>
+        </div>
+      </div>
+      <div class="pill" id="top-pill">正在获取最新版本…</div>
+    </header>
+
+    <section class="hero">
+      <h2 id="hero-title">纯净离线听歌，把曲库握在自己手里</h2>
+      <p class="lead">原生 Java + Android SDK 打造，零第三方运行时依赖，仅百余 KB。音乐完全本地离线播放，歌词多源自动匹配与缓存，搭配 Mac USB 双向增量同步与 Demucs 本地伴奏分离。</p>
+      <div class="cta-row">
+        <a class="btn-primary" id="btn-download" href="#downloads">下载 Android 安装包</a>
+        <a class="btn-ghost" id="btn-pages" href="#downloads">备用线路（Pages）</a>
+        <a class="btn-ghost" id="btn-github" href="https://github.com/xzqttt/jianting-releases/releases" target="_blank" rel="noopener">历史版本</a>
+      </div>
+      <div class="meta-line" id="meta-line">
+        <span>支持 Android 8.0+ (API 26–34)</span>
+        <span>·</span>
+        <span>签名一致可直接覆盖升级，保留全部曲库与设置</span>
+      </div>
+      <div class="mirrors" id="mirrors"></div>
+      <div class="hash-box" id="hash-box" style="display:none">
+        <span id="hash-text">SHA-256：</span>
+        <button class="copy-btn" type="button" id="copy-hash">复制校验值</button>
+      </div>
+    </section>
+
+    <section class="card" id="notes-card">
+      <h3 id="notes-heading">本次更新说明</h3>
+      <p class="notes" id="release-notes">正在从 manifest.json 加载最新更新日志…</p>
+    </section>
+
+    <section class="grid" aria-label="核心特性">
+      <div class="feat">
+        <h4>零依赖极速启动</h4>
+        <p>纯原生 SDK 构建，无臃肿框架与后台广告，秒开曲库、低耗电后台稳定播放。</p>
+      </div>
+      <div class="feat">
+        <h4>大字同步歌词与唱歌模式</h4>
+        <p>点歌直进全屏大字歌词，支持本地 LRC 与多源自动缓存，一键同进度切换原唱/伴奏。</p>
+      </div>
+      <div class="feat">
+        <h4>耳机隐私保护</h4>
+        <p>通话/语音中断自动续播，耳机断开强隐私锁定并校验实际路由，绝不自动外放。</p>
+      </div>
+      <div class="feat">
+        <h4>控制中心磁贴 & 桌面小组件</h4>
+        <p>原生 Quick Settings 磁贴与桌面播放卡片，绕开厂商播控白名单限制，下拉/回桌面即控。</p>
+      </div>
+      <div class="feat">
+        <h4>多元每日尝鲜</h4>
+        <p>仅 Wi-Fi 每日最多 5 首多元发现，固定 5 类探索位，未保留候选隔离不混入电脑备份。</p>
+      </div>
+      <div class="feat">
+        <h4>USB 双向曲库同步</h4>
+        <p>按 SHA-256 增量同步音频与同名 LRC，三方歌词冲突自动留副本，单边删除不扩散。</p>
+      </div>
+    </section>
+
+    <section class="card" id="downloads">
+      <h3>安装与自动更新说明</h3>
+      <ol class="steps">
+        <li>首次安装 Android 安装包时，若系统提示“未知来源”，在系统设置中允许安装即可。</li>
+        <li>覆盖升级时无需卸载旧版，安装后本地曲库、喜欢记录、歌词缓存与设置全部保留。</li>
+        <li>自 <strong>v2.2.0</strong> 起内置双通道自动更新（火山引擎 TOS + GitHub Pages），长按左上角「简听」标题也可随时手动检查更新，下载后自动校验 SHA-256 与签名证书。</li>
+        <li>iPhone 原生版（SwiftUI + AVFoundation，支持 iOS 17+）与 Android 共用同一套 Mac 曲库目录，可通过 Xcode 签名安装至个人设备。</li>
+      </ol>
+    </section>
+
+    <footer>
+      <p>简听 · Simple Music Player · 音频文件与个人曲库始终保存在你的本地设备，不上传任何音频数据</p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      function fmtSize(bytes) {
+        if (!bytes || bytes <= 0) return '';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+      function setText(id, text) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = text;
+      }
+      fetch('./manifest.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (m) {
+          var apk = m.apk || {};
+          var ver = m.version || '';
+          var code = m.version_code || '';
+          setText('top-pill', '');
+          var pill = document.getElementById('top-pill');
+          pill.innerHTML = '最新版本 <strong>v' + ver + '</strong> (b' + code + ')';
+
+          var primary = apk.tos_url || apk.pages_url || apk.github_url || '#';
+          var dl = document.getElementById('btn-download');
+          dl.href = primary;
+          dl.textContent = '下载 Android v' + ver + (apk.bytes ? '（' + fmtSize(apk.bytes) + '）' : '');
+
+          var pagesBtn = document.getElementById('btn-pages');
+          if (apk.pages_url) { pagesBtn.href = apk.pages_url; } else { pagesBtn.style.display = 'none'; }
+
+          var ghBtn = document.getElementById('btn-github');
+          if (apk.github_url) { ghBtn.href = apk.github_url; ghBtn.textContent = 'GitHub Release 直链'; }
+
+          var metaParts = ['支持 Android 8.0+ (API 26–34)'];
+          if (m.updated_at) metaParts.push('更新于 ' + m.updated_at);
+          metaParts.push('<span class="badge-ok">✓ SHA-256 & 签名双重校验</span>');
+          document.getElementById('meta-line').innerHTML = metaParts.join(' · ');
+
+          var mirrors = [];
+          if (apk.mirror_ghfast) mirrors.push('<a href="' + apk.mirror_ghfast + '">镜像线路 1 (ghfast)</a>');
+          if (apk.mirror_ghproxy) mirrors.push('<a href="' + apk.mirror_ghproxy + '">镜像线路 2 (gh-proxy)</a>');
+          document.getElementById('mirrors').innerHTML = mirrors.length ? '备用镜像：' + mirrors.join(' · ') : '';
+
+          if (apk.sha256) {
+            var box = document.getElementById('hash-box');
+            box.style.display = 'flex';
+            setText('hash-text', 'SHA-256: ' + apk.sha256);
+            document.getElementById('copy-hash').onclick = function () {
+              navigator.clipboard && navigator.clipboard.writeText(apk.sha256);
+              this.textContent = '已复制 ✓';
+              var self = this;
+              setTimeout(function () { self.textContent = '复制校验值'; }, 1800);
+            };
+          }
+
+          setText('notes-heading', 'v' + ver + (apk.release_title ? ' · ' + apk.release_title : ' 更新说明'));
+          setText('release-notes', apk.release_notes || '体验优化与稳定性改进。');
+        })
+        .catch(function () {
+          setText('top-pill', '版本清单加载失败，请稍后刷新');
+          setText('release-notes', '暂时无法读取 manifest.json，可前往 GitHub Releases 获取安装包。');
+        });
+    })();
+  </script>
+</body>
+</html>
