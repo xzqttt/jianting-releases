@@ -1,19 +1,19 @@
 {
   "name": "简听",
-  "version": "2.4.0",
-  "version_code": 24,
-  "updated_at": "2026-12-30 18:33:51 +0800",
+  "version": "2.5.0",
+  "version_code": 25,
+  "updated_at": "2026-12-30 18:42:13 +0800",
   "apk": {
-    "filename": "jianting-2.4.0.apk",
-    "bytes": 177758,
-    "mib": 0.17,
-    "sha256": "4d48279cfda1d277ae6b82705ebe3fa1718899cd8eb26bb8e04fcef0fe0b27a6",
-    "tos_url": "https://ark-auto-2102112654-cn-beijing-default.tos-cn-beijing.volces.com/simple-music-player/releases/v2.4.0/b24/jianting-2.4.0.bin",
-    "pages_url": "https://xzqttt.github.io/jianting-releases/downloads/jianting-2.4.0.apk",
-    "github_url": "https://github.com/xzqttt/jianting-releases/releases/download/v2.4.0/jianting-2.4.0.apk",
-    "mirror_ghfast": "https://ghfast.top/https://github.com/xzqttt/jianting-releases/releases/download/v2.4.0/jianting-2.4.0.apk",
-    "mirror_ghproxy": "https://gh-proxy.com/https://github.com/xzqttt/jianting-releases/releases/download/v2.4.0/jianting-2.4.0.apk",
-    "release_title": "尝鲜理由直显与全屏保留/放弃、瞬时本地搜索转在线与 4×2 大号小组件",
-    "release_notes": "• 每日尝鲜卡片内联显示推荐理由（普通曲库零增高），全屏歌词底部新增「放弃 / 保留到曲库」操作条（放弃保留二次确认）。\n• 搜索页复用内存热曲库实现秒开本地筛选，本地 0 命中一键切换在线搜索，点击全屏歌词歌手或菜单项可一键筛选该歌手全部本地歌。\n• 桌面音乐小组件支持 4×1 紧凑与 4×2 扩展自适应（大封面、双行同步/双语歌词、直接喜欢 ♥ 按钮）。"
+    "filename": "jianting-2.5.0.apk",
+    "bytes": 181854,
+    "mib": 0.173,
+    "sha256": "ec71b131d13dac5ab4f15fb5e08237aa73e35ff52fed43ad47ea3a5a3f8b7b8c",
+    "tos_url": "https://ark-auto-2102112654-cn-beijing-default.tos-cn-beijing.volces.com/simple-music-player/releases/v2.5.0/b25/jianting-2.5.0.bin",
+    "pages_url": "https://xzqttt.github.io/jianting-releases/downloads/jianting-2.5.0.apk",
+    "github_url": "https://github.com/xzqttt/jianting-releases/releases/download/v2.5.0/jianting-2.5.0.apk",
+    "mirror_ghfast": "https://ghfast.top/https://github.com/xzqttt/jianting-releases/releases/download/v2.5.0/jianting-2.5.0.apk",
+    "mirror_ghproxy": "https://gh-proxy.com/https://github.com/xzqttt/jianting-releases/releases/download/v2.5.0/jianting-2.5.0.apk",
+    "release_title": "离线响度均衡、跨端偏好同步、局域网 Wi-Fi 同步与 iOS 端追齐",
+    "release_notes": "• 新增只衰减不放大的离线 LUFS 响度均衡（Mac ffmpeg 分析缓存 + Android 播放增益补偿），不同专辑切换不再忽大忽小。\n• 新增跨端喜欢/分类/听歌统计 LWW 双向同步（Android ↔ Mac ↔ iPhone）及已喜欢歌曲自动伴奏分离队列。\n• 新增零依赖、6 位一次性 PIN 鉴权的局域网 Wi-Fi 双向同步服务（复用 SHA-256 与三方 LRC 冲突账本），保持 Android 禁止明文流量安全红线。\n• iOS 原生端补齐锁屏/控制中心封面、耳机断开隐私锁与列表/歌词滑动手势。"
   }
 }
