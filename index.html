@@ -1,266 +1,1046 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>简听 · 原生离线本地音乐播放器</title>
-  <meta name="description" content="简听是一款零第三方运行时依赖的原生中文本地音乐播放器，支持离线播放、大字同步歌词、本地伴奏、USB 双向同步、耳机隐私保护与自动更新。" />
-  <style>
-    :root {
-      --bg: #101419;
-      --bg-soft: #151b22;
-      --card: #1a2128;
-      --card-hi: #222b34;
-      --line: #2d3843;
-      --text: #eff0ee;
-      --muted: #919da4;
-      --accent: #f4ad76;
-      --accent-dark: #101419;
-      --ok: #8fd19e;
-      --radius: 20px;
-    }
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0; padding: 0;
-      background: radial-gradient(900px 520px at 80% -10%, rgba(244,173,118,.14), transparent 62%),
-                  radial-gradient(700px 420px at 10% 10%, rgba(74,112,138,.12), transparent 60%),
-                  var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
-      -webkit-font-smoothing: antialiased;
-      line-height: 1.55;
-    }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .wrap { max-width: 960px; margin: 0 auto; padding: 28px 20px 64px; }
-    header {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 16px; margin-bottom: 36px;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .disc {
-      width: 44px; height: 44px; border-radius: 50%;
-      background: radial-gradient(circle at center, var(--bg) 0 18%, var(--accent) 18% 42%, var(--card) 42% 62%, #2c353e 62% 66%, var(--bg-soft) 66% 100%);
-      border: 2px solid var(--accent);
-      box-shadow: 0 8px 24px rgba(0,0,0,.35);
-    }
-    .brand h1 { margin: 0; font-size: 24px; letter-spacing: .04em; }
-    .brand span { display: block; color: var(--muted); font-size: 12px; }
-    .pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 12px; border-radius: 999px;
-      background: var(--card); border: 1px solid var(--line);
-      font-size: 12px; color: var(--muted);
-    }
-    .pill strong { color: var(--accent); font-weight: 600; }
-
-    .hero {
-      background: linear-gradient(135deg, #272f35 0%, #181f26 70%);
-      border: 1px solid var(--line);
-      border-radius: 26px;
-      padding: 32px 28px;
-      margin-bottom: 24px;
-      box-shadow: 0 18px 48px rgba(0,0,0,.36);
-    }
-    .hero h2 { margin: 0 0 10px; font-size: clamp(26px, 4.6vw, 38px); line-height: 1.22; }
-    .hero p.lead { margin: 0 0 22px; color: var(--muted); font-size: 15px; max-width: 680px; }
-    .cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 18px; }
-    .btn-primary {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      background: var(--accent); color: var(--accent-dark);
-      font-weight: 700; font-size: 15px; padding: 13px 24px;
-      border-radius: 14px; border: none; cursor: pointer;
-      transition: transform .12s ease, opacity .12s ease;
-    }
-    .btn-primary:hover { opacity: .94; text-decoration: none; transform: translateY(-1px); }
-    .btn-ghost {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 12px 16px; border-radius: 14px;
-      background: var(--card); border: 1px solid var(--line);
-      color: var(--text); font-size: 13px; cursor: pointer;
-    }
-    .btn-ghost:hover { background: var(--card-hi); text-decoration: none; }
-    .meta-line { display: flex; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: 12px; }
-    .mirrors { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; font-size: 12px; color: var(--muted); }
-    .hash-box {
-      margin-top: 18px; padding: 10px 14px; border-radius: 12px;
-      background: rgba(16,20,25,.7); border: 1px solid var(--line);
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--muted);
-    }
-    .hash-box span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .copy-btn {
-      flex-shrink: 0; border: 1px solid var(--line); background: var(--card);
-      color: var(--accent); font-size: 11px; padding: 4px 10px; border-radius: 8px; cursor: pointer;
-    }
-
-    .card {
-      background: var(--card); border: 1px solid var(--line);
-      border-radius: var(--radius); padding: 22px; margin-bottom: 18px;
-    }
-    .card h3 { margin: 0 0 12px; font-size: 17px; }
-    .notes { white-space: pre-wrap; color: var(--text); font-size: 14px; line-height: 1.7; margin: 0; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 18px; }
-    .feat { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
-    .feat h4 { margin: 0 0 6px; font-size: 15px; color: var(--accent); }
-    .feat p { margin: 0; color: var(--muted); font-size: 13px; }
-    .steps { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
-    .steps li { margin-bottom: 6px; }
-    footer { text-align: center; color: var(--muted); font-size: 12px; padding-top: 18px; border-top: 1px solid var(--line); }
-    .badge-ok { color: var(--ok); }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <header>
-      <div class="brand">
-        <div class="disc" aria-hidden="true"></div>
-        <div>
-          <h1>简听</h1>
-          <span>Simple Music Player · 原生离线本地音乐播放器</span>
-        </div>
-      </div>
-      <div class="pill" id="top-pill">正在获取最新版本…</div>
-    </header>
-
-    <section class="hero">
-      <h2 id="hero-title">纯净离线听歌，把曲库握在自己手里</h2>
-      <p class="lead">原生 Java + Android SDK 打造，零第三方运行时依赖，仅百余 KB。音乐完全本地离线播放，歌词多源自动匹配与缓存，搭配 Mac USB 双向增量同步与 Demucs 本地伴奏分离。</p>
-      <div class="cta-row">
-        <a class="btn-primary" id="btn-download" href="#downloads">下载 Android 安装包</a>
-        <a class="btn-ghost" id="btn-pages" href="#downloads">国内加速镜像</a>
-        <a class="btn-ghost" id="btn-github" href="https://github.com/xzqttt/jianting-releases/releases" target="_blank" rel="noopener">历史版本</a>
-      </div>
-      <div class="meta-line" id="meta-line">
-        <span>支持 Android 8.0+ (API 26–34)</span>
-        <span>·</span>
-        <span>签名一致可直接覆盖升级，保留全部曲库与设置</span>
-      </div>
-      <div class="mirrors" id="mirrors"></div>
-      <div class="hash-box" id="hash-box" style="display:none">
-        <span id="hash-text">SHA-256：</span>
-        <button class="copy-btn" type="button" id="copy-hash">复制校验值</button>
-      </div>
-    </section>
-
-    <section class="card" id="notes-card">
-      <h3 id="notes-heading">本次更新说明</h3>
-      <p class="notes" id="release-notes">正在从 manifest.json 加载最新更新日志…</p>
-    </section>
-
-    <section class="grid" aria-label="核心特性">
-      <div class="feat">
-        <h4>零依赖极速启动</h4>
-        <p>纯原生 SDK 构建，无臃肿框架与后台广告，秒开曲库、低耗电后台稳定播放。</p>
-      </div>
-      <div class="feat">
-        <h4>大字同步歌词与唱歌模式</h4>
-        <p>点歌直进全屏大字歌词，支持本地 LRC 与多源自动缓存，一键同进度切换原唱/伴奏。</p>
-      </div>
-      <div class="feat">
-        <h4>耳机隐私保护</h4>
-        <p>通话/语音中断自动续播，耳机断开强隐私锁定并校验实际路由，绝不自动外放。</p>
-      </div>
-      <div class="feat">
-        <h4>控制中心磁贴 & 桌面小组件</h4>
-        <p>原生 Quick Settings 磁贴与桌面播放卡片，绕开厂商播控白名单限制，下拉/回桌面即控。</p>
-      </div>
-      <div class="feat">
-        <h4>多元每日尝鲜</h4>
-        <p>仅 Wi-Fi 每日最多 5 首多元发现，固定 5 类探索位，未保留候选隔离不混入电脑备份。</p>
-      </div>
-      <div class="feat">
-        <h4>USB 双向曲库同步</h4>
-        <p>按 SHA-256 增量同步音频与同名 LRC，三方歌词冲突自动留副本，单边删除不扩散。</p>
-      </div>
-    </section>
-
-    <section class="card" id="downloads">
-      <h3>安装与自动更新说明</h3>
-      <ol class="steps">
-        <li>首次安装 Android 安装包时，若系统提示“未知来源”，在系统设置中允许安装即可。</li>
-        <li>覆盖升级时无需卸载旧版，安装后本地曲库、喜欢记录、歌词缓存与设置全部保留。</li>
-        <li>自 <strong>v2.2.0</strong> 起内置双通道自动更新（火山引擎 TOS + GitHub Pages），长按左上角「简听」标题也可随时手动检查更新，下载后自动校验 SHA-256 与签名证书。</li>
-        <li>iPhone 原生版（SwiftUI + AVFoundation，支持 iOS 17+）与 Android 共用同一套 Mac 曲库目录，可通过 Xcode 签名安装至个人设备。</li>
-      </ol>
-    </section>
-
-    <footer>
-      <p>简听 · Simple Music Player · 音频文件与个人曲库始终保存在你的本地设备，不上传任何音频数据</p>
-    </footer>
-  </div>
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>简听 · 把喜欢的歌，安静留在手里</title>
+  <meta name="description" content="简听是一款轻巧纯净的离线音乐播放器，零广告、秒开曲库、大字双语同步歌词、同进度切换原唱与伴奏、耳机断开自动保护隐私，支持 Android、iPhone 与 Mac 同步。">
+  <meta name="theme-color" id="meta-theme-color" content="#f6f3ee">
+  <link rel="icon" href="media/logo.webp">
   <script>
     (function () {
-      function fmtSize(bytes) {
-        if (!bytes || bytes <= 0) return '';
-        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
-      }
-      function setText(id, text) {
-        var el = document.getElementById(id);
-        if (el) el.textContent = text;
-      }
-      fetch('./manifest.json?t=' + Date.now(), { cache: 'no-store' })
-        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-        .then(function (m) {
-          var apk = m.apk || {};
-          var ver = m.version || '';
-          var code = m.version_code || '';
-          setText('top-pill', '');
-          var pill = document.getElementById('top-pill');
-          pill.innerHTML = '最新版本 <strong>v' + ver + '</strong> (b' + code + ')';
-
-          var primary = apk.pages_url || apk.github_url || apk.mirror_ghfast || '#';
-          var dl = document.getElementById('btn-download');
-          dl.href = primary;
-          dl.setAttribute('download', apk.filename || ('jianting-' + ver + '.apk'));
-          dl.textContent = '下载 Android v' + ver + (apk.bytes ? '（' + fmtSize(apk.bytes) + '）' : '');
-
-          var pagesBtn = document.getElementById('btn-pages');
-          var mirrorUrl = apk.mirror_ghfast || apk.mirror_ghproxy || apk.github_url;
-          if (mirrorUrl) {
-            pagesBtn.href = mirrorUrl;
-            pagesBtn.textContent = '国内加速镜像';
-          } else {
-            pagesBtn.style.display = 'none';
-          }
-
-          var ghBtn = document.getElementById('btn-github');
-          if (apk.github_url) { ghBtn.href = apk.github_url; ghBtn.textContent = 'GitHub Release 直链'; }
-
-          var metaParts = ['支持 Android 8.0+ (API 26–34)'];
-          if (m.updated_at) metaParts.push('更新于 ' + m.updated_at);
-          metaParts.push('<span class="badge-ok">✓ SHA-256 & 签名双重校验</span>');
-          document.getElementById('meta-line').innerHTML = metaParts.join(' · ');
-
-          var mirrors = [];
-          if (apk.mirror_ghfast) mirrors.push('<a href="' + apk.mirror_ghfast + '">镜像线路 1 (ghfast)</a>');
-          if (apk.mirror_ghproxy) mirrors.push('<a href="' + apk.mirror_ghproxy + '">镜像线路 2 (gh-proxy)</a>');
-          var mirrorHtml = mirrors.length ? '备用镜像：' + mirrors.join(' · ') + ' · ' : '';
-          mirrorHtml += '应用内自动更新优先使用火山引擎 TOS 国内直连通道';
-          document.getElementById('mirrors').innerHTML = mirrorHtml;
-
-          if (apk.sha256) {
-            var box = document.getElementById('hash-box');
-            box.style.display = 'flex';
-            setText('hash-text', 'SHA-256: ' + apk.sha256);
-            document.getElementById('copy-hash').onclick = function () {
-              navigator.clipboard && navigator.clipboard.writeText(apk.sha256);
-              this.textContent = '已复制 ✓';
-              var self = this;
-              setTimeout(function () { self.textContent = '复制校验值'; }, 1800);
-            };
-          }
-
-          setText('notes-heading', 'v' + ver + (apk.release_title ? ' · ' + apk.release_title : ' 更新说明'));
-          setText('release-notes', apk.release_notes || '体验优化与稳定性改进。');
-        })
-        .catch(function () {
-          setText('top-pill', '版本清单加载失败，请稍后刷新');
-          setText('release-notes', '暂时无法读取 manifest.json，可前往 GitHub Releases 获取安装包。');
-        });
+      var saved = null;
+      try { saved = localStorage.getItem('jianting_theme'); } catch (e) {}
+      var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (sysDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.getElementById('meta-theme-color');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#101419' : '#f6f3ee');
     })();
   </script>
+  <style>
+:root {
+  color-scheme: light;
+  --ink: #171412;
+  --soft: #5c554e;
+  --muted: #6f665d;
+  --accent: #c45d24;
+  --button: #c2571d;
+  --button-hover: #a74714;
+  --button-ink: #ffffff;
+  --page: #ffffff;
+  --paper: #f6f3ee;
+  --sky: #fdf0e2;
+  --line: #e4ddd4;
+  --dim: #fae8d6;
+  --card: #1a2026;
+  --card-2: #242b33;
+  --shadow: 23, 20, 18;
+}
+[data-theme=dark] {
+  color-scheme: dark;
+  --ink: #eff0ee;
+  --soft: #9aa5ad;
+  --muted: #86939c;
+  --accent: #f4ad76;
+  --button: #e89b5e;
+  --button-hover: #f4ad76;
+  --button-ink: #101419;
+  --page: #101419;
+  --paper: #171d24;
+  --sky: #2d2016;
+  --line: #27313c;
+  --dim: #2b2119;
+  --card: #151b21;
+  --card-2: #222931;
+  --shadow: 0, 0, 0;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; overflow-x: clip; }
+body {
+  margin: 0;
+  overflow-x: clip;
+  font: 16px/1.7 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  background: var(--page);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+button, a { color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button { border: 0; background: none; font: inherit; padding: 0; }
+a { text-decoration: none; }
+button:disabled { cursor: wait; opacity: .72; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+button:active, .btn-primary:active { transform: translateY(1px); }
+img { display: block; max-width: 100%; }
+h1, h2, h3, p { margin: 0; }
+h1, h2 { letter-spacing: -.042em; line-height: 1.2; }
+h2 { font-size: clamp(28px, 3vw, 42px); }
+svg { width: 1.2em; height: 1.2em; vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.wrap { width: min(1140px, 88%); margin: auto; }
+.row, .brand, .tools, nav, footer, .demo-link, .os-tab, .btn-primary, .tag, .scene-pills { display: flex; align-items: center; }
+.row, footer { justify-content: space-between; }
+
+.wechat-tip { display: none; text-align: center; font-size: 14px; padding: 12px 16px; background: var(--dim); color: var(--ink); }
+
+.mast {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 56% 88% at 80% 48%, var(--sky), transparent 82%),
+    linear-gradient(162deg, var(--page), var(--paper));
+  border-bottom: 1px solid var(--line);
+}
+.mast:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 78% 48%, transparent 180px, var(--line) 181px, transparent 182px),
+    radial-gradient(circle at 78% 48%, transparent 250px, var(--line) 251px, transparent 252px),
+    radial-gradient(circle at 78% 48%, transparent 320px, var(--line) 321px, transparent 322px);
+  opacity: .55;
+}
+.bar { height: 84px; position: relative; z-index: 3; }
+.brand { gap: 11px; font-size: 21px; font-weight: 760; letter-spacing: -.03em; }
+.brand img { width: 38px; height: 38px; border-radius: 10px; box-shadow: 0 4px 14px rgba(var(--shadow), .12); }
+.tools { gap: 28px; }
+nav { gap: 30px; color: var(--soft); font-size: 15px; font-weight: 560; }
+nav a, .nav-btn { padding-block: 10px; white-space: nowrap; }
+nav a:hover, .nav-btn:hover, .demo-link:hover { color: var(--accent); }
+.nav-btn { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 560; color: var(--soft); }
+.icon {
+  display: grid; place-items: center;
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--page);
+  transition: border-color .15s, color .15s;
+}
+.icon:hover { border-color: var(--accent); color: var(--accent); }
+#menu { display: none; }
+
+.share { position: relative; margin-right: -14px; }
+#notice {
+  position: absolute; top: 50px; right: 0;
+  background: var(--page); border: 1px solid var(--line);
+  box-shadow: 0 8px 24px rgba(var(--shadow), .16);
+  border-radius: 14px; font-size: 13px; padding: 10px 14px;
+  width: max-content; max-width: min(260px, 70vw); z-index: 5;
+}
+#notice input { width: 100%; margin-top: 6px; font-size: 13px; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 46% 47%;
+  justify-content: space-between;
+  align-items: center;
+  padding: clamp(40px, 5vw, 74px) 0 clamp(60px, 6.8vw, 96px);
+  gap: 24px;
+}
+.hero > *, .features > * { min-width: 0; }
+.tag { color: var(--accent); font-size: 14px; font-weight: 600; gap: 10px; flex-wrap: wrap; }
+.pill {
+  font: 650 13px/1.8 ui-monospace, SFMono-Regular, Menlo, monospace;
+  display: inline-block; color: var(--accent);
+  padding: 1px 10px; border-radius: 999px; background: var(--dim); letter-spacing: 0;
+}
+h1 { font-size: clamp(44px, 4.9vw, 70px); font-weight: 820; line-height: 1.18; margin: 18px 0 22px; }
+.accent-line { color: var(--accent); position: relative; display: inline-block; }
+.underline { position: absolute; bottom: -.15em; left: 0; width: 100%; height: .18em; fill: currentColor; stroke: none; }
+.intro { font-size: clamp(16px, 1.32vw, 18.5px); line-height: 1.82; color: var(--soft); max-width: 24em; }
+.intro a { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; font-size: .92em; font-weight: 600; color: var(--accent); }
+.intro a:hover { text-decoration: underline; }
+
+.dl-box { margin-top: 28px; max-width: 440px; }
+.os-tabs { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); gap: 4px; margin-bottom: 18px; }
+.os-tab {
+  min-height: 44px; flex: 1; justify-content: center; gap: 6px;
+  font-size: 14px; white-space: nowrap; font-weight: 560; color: var(--soft);
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.os-tab.active, .os-tab:hover { color: var(--accent); }
+.os-tab.active { border-color: currentColor; font-weight: 650; }
+.os-tab svg { width: 16px; height: 16px; }
+.os-panel { display: none; min-height: 98px; }
+.os-panel.active { display: block; }
+.action { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.btn-primary {
+  background: var(--button); color: var(--button-ink); font-weight: 680;
+  min-height: 54px; border-radius: 16px; justify-content: center; gap: 10px;
+  padding: 10px 24px; font-size: 16.5px;
+  box-shadow: 0 10px 24px rgba(194, 87, 29, .22);
+  transition: background .16s, transform .16s;
+}
+.btn-primary:hover { background: var(--button-hover); transform: translateY(-2px); }
+.btn-primary svg { width: 20px; height: 20px; stroke-width: 2.1; }
+.demo-link { gap: 6px; white-space: nowrap; font-size: 15px; font-weight: 600; min-height: 44px; color: var(--soft); }
+.os-meta { font-size: 13px; color: var(--muted); line-height: 1.65; margin-top: 12px; }
+.progress-wrap { display: none; margin-top: 14px; font-size: 13.5px; color: var(--soft); }
+.progress-bar-bg { height: 5px; border-radius: 10px; background: var(--line); overflow: hidden; margin-bottom: 8px; }
+.progress-bar-fill { background: var(--accent); height: 100%; width: 0; transition: width .12s; }
+
+.scan-open {
+  display: inline-flex; align-items: center; gap: 14px;
+  margin-top: 18px; text-align: left; color: var(--accent); font-weight: 600;
+}
+.scan-open img { width: 72px; height: 72px; background: #fff; padding: 4px; border-radius: 10px; border: 1px solid var(--line); }
+.scan-open small { display: block; color: var(--soft); font-size: 13px; font-weight: 500; margin-top: 2px; }
+.scan-open:hover span strong { text-decoration: underline; }
+
+/* Interactive Floating Player Stage */
+.stage { position: relative; padding: 26px 0 0; isolation: isolate; min-width: 0; }
+.glow-wave {
+  position: absolute; width: 92%; height: auto; top: -6%; right: -6%;
+  z-index: -1; pointer-events: none; opacity: .78;
+}
+.player-shell {
+  border-radius: 30px;
+  max-width: 100%;
+  overflow: hidden;
+  background: linear-gradient(155deg, var(--stage-top, #3b2418) 0%, var(--stage-bot, #14171c) 76%);
+  padding: 26px 24px 22px;
+  color: #eff0ee;
+  border: 1px solid rgba(255, 255, 255, .10);
+  box-shadow: 0 36px 72px -20px rgba(var(--shadow), .42), 0 8px 20px rgba(var(--shadow), .18);
+  transform: rotate(-2.4deg);
+  transition: background .45s ease, transform .3s ease;
+}
+[data-theme=dark] .player-shell {
+  border-color: rgba(244, 173, 118, .18);
+  box-shadow: 0 42px 84px -20px rgba(0, 0, 0, .74), 0 0 0 1px rgba(255, 255, 255, .06);
+}
+.player-shell:hover { transform: rotate(-1deg) translateY(-2px); }
+.p-top { display: flex; align-items: center; gap: 14px; }
+.p-cover {
+  width: 58px; height: 58px; border-radius: 50%; flex: none;
+  background: radial-gradient(circle at 35% 30%, #f8be80 0%, #c65c2a 48%, #241a22 100%);
+  position: relative;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .35), 0 0 0 2px rgba(244, 173, 118, .55);
+  transition: background .45s ease, box-shadow .45s ease;
+}
+.p-cover:after {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+  background: #101419; box-shadow: 0 0 0 2px rgba(255,255,255,.22);
+}
+.p-meta { flex: 1; min-width: 0; }
+.p-title { font-size: 20px; font-weight: 760; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-artist { font-size: 13px; color: rgba(239, 240, 238, .66); margin-top: 2px; }
+.p-heart { font-size: 20px; color: #f4ad76; }
+.p-mode {
+  display: inline-grid; grid-template-columns: 1fr 1fr;
+  margin: 18px auto 14px; padding: 3px; width: 176px;
+  border-radius: 12px; background: rgba(255, 255, 255, .08);
+  font-size: 13px; text-align: center;
+}
+.p-mode span { padding: 5px 0; border-radius: 9px; color: rgba(239, 240, 238, .62); transition: all .25s; }
+.p-mode span.on { background: #f4ad76; color: #101419; font-weight: 700; }
+.p-lyrics {
+  padding: 16px 6px 18px;
+  text-align: center;
+  min-height: 166px;
+  display: flex; flex-direction: column; justify-content: center; gap: 10px;
+  mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+}
+.p-lyrics .l-far { font-size: 15px; opacity: .38; }
+.p-lyrics .l-near { font-size: 17px; opacity: .66; }
+.p-lyrics .l-now { font-size: 22px; font-weight: 760; color: #f4ad76; line-height: 1.38; }
+.p-lyrics .l-now small { display: block; font-size: 13px; font-weight: 450; color: rgba(244, 173, 118, .85); margin-top: 6px; }
+.p-badge {
+  display: none; align-items: center; justify-content: center; gap: 8px;
+  margin: 0 auto 8px; padding: 6px 14px; border-radius: 999px;
+  background: rgba(244, 173, 118, .15); border: 1px solid rgba(244, 173, 118, .35);
+  color: #f4ad76; font-size: 12.5px; font-weight: 600;
+}
+.player-shell.is-privacy .p-badge { display: inline-flex; }
+.p-bar { height: 4px; border-radius: 99px; background: rgba(255, 255, 255, .14); overflow: hidden; margin: 6px 0 6px; }
+.p-bar i { display: block; height: 100%; width: 42%; background: #f4ad76; border-radius: 99px; transition: width .4s ease; }
+.p-times { display: flex; justify-content: space-between; font-size: 11px; color: rgba(239, 240, 238, .55); font-variant-numeric: tabular-nums; }
+.p-controls { display: flex; align-items: center; justify-content: center; gap: 28px; margin-top: 12px; color: #eff0ee; }
+.p-play {
+  width: 50px; height: 50px; border-radius: 50%;
+  background: #f4ad76; color: #101419; display: grid; place-items: center;
+  box-shadow: 0 8px 20px rgba(244, 173, 118, .28);
+}
+.p-play svg { width: 22px; height: 22px; fill: currentColor; stroke: none; }
+
+.scene-wrap { padding-top: 26px; }
+.scene-pills { justify-content: center; gap: 8px; flex-wrap: wrap; }
+.scene-pills button {
+  color: var(--soft); font-size: 14px; min-height: 40px; padding: 0 16px;
+  border-radius: 999px; font-weight: 600; border: 1px solid var(--line);
+  background: transparent;
+  transition: all .18s;
+}
+.scene-pills button[aria-pressed=true] {
+  color: var(--accent); background: var(--page);
+  border-color: var(--line);
+  box-shadow: 0 4px 14px rgba(var(--shadow), .08);
+}
+.scene-note { text-align: center; font-size: 14px; color: var(--soft); margin-top: 10px; min-height: 2.8em; }
+
+/* Numbers bar */
+.block { padding-block: clamp(54px, 6vw, 88px); }
+.section-title { display: flex; align-items: center; gap: 10px; font-weight: 650; color: var(--accent); font-size: 14.5px; margin-bottom: 12px; }
+.section-title:before { content: ""; display: inline-block; background: var(--accent); width: 7px; height: 7px; border-radius: 50%; }
+.scores { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 24px; }
+.scores > div { padding: 0 0 0 12%; border-left: 1px solid var(--line); }
+.scores > div:first-child { padding: 0; border: 0; }
+.scores strong { font: 760 clamp(32px, 3.6vw, 50px)/1.18 system-ui, sans-serif; letter-spacing: -.048em; display: block; color: var(--accent); }
+.scores span { display: block; font-size: 16.5px; font-weight: 660; margin: 8px 0 3px; }
+.scores small { font-size: 13.5px; color: var(--muted); line-height: 1.5; display: block; }
+
+/* Interactive Feature Gallery */
+.features { display: grid; grid-template-columns: 44% 48%; justify-content: space-between; align-items: center; gap: 28px; }
+.features h2 { margin-bottom: 24px; }
+.choice {
+  display: block; text-align: left; width: 100%;
+  padding: 16px 0; border-top: 1px solid var(--line); color: var(--soft);
+  transition: color .15s;
+}
+.choice strong { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 18px; font-weight: 630; }
+.choice svg { flex: none; width: 18px; height: 18px; transition: transform .2s; }
+.choice span { display: none; font-size: 14.5px; line-height: 1.75; }
+.choice[aria-pressed=true] span { display: block; margin-top: 8px; padding-right: 1.2em; color: var(--soft); }
+.choice:hover strong, .choice[aria-pressed=true] strong { color: var(--accent); }
+.choice[aria-pressed=true] svg { transform: rotate(90deg); }
+
+.gallery {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--paper); border: 1px solid var(--line);
+  border-radius: 32px; padding: 34px 28px 24px; min-width: 0;
+}
+.phone-frame {
+  width: min(100%, 286px);
+  border-radius: 34px;
+  padding: 9px;
+  background: #171b20;
+  box-shadow: 0 24px 52px -16px rgba(var(--shadow), .38), 0 0 0 1px rgba(255,255,255,.12);
+  cursor: zoom-in;
+  transition: transform .22s ease;
+}
+.phone-frame:hover { transform: translateY(-3px); }
+.phone-frame img { width: 100%; border-radius: 26px; aspect-ratio: 1080/2220; object-fit: cover; background: #101419; }
+.gallery small { color: var(--muted); margin-top: 16px; font-size: 13px; text-align: center; }
+
+/* Guide */
+.guide { background: var(--paper); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.guide .os-tabs { max-width: 420px; margin: 22px 0 6px; }
+.steps { list-style: none; padding: 0; margin: 0; }
+.steps li { display: flex; gap: 20px; padding-block: 20px; align-items: baseline; border-bottom: 1px solid var(--line); }
+.steps li:last-child { border: 0; }
+.steps b { color: var(--accent); font: 680 15px ui-monospace, monospace; flex: none; }
+.steps strong { display: block; font-size: 18px; margin-bottom: 4px; }
+.steps p { color: var(--soft); font-size: 15px; }
+
+/* Changelog */
+.latest-card {
+  margin-top: 22px; padding: 24px 26px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+}
+.latest-card h3 { font-size: 19px; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.latest-card p { white-space: pre-wrap; color: var(--soft); font-size: 15px; line-height: 1.82; }
+.log-list { margin-top: 24px; columns: 2; column-gap: 6%; }
+.log-item { padding: 12px 0; break-inside: avoid; color: var(--soft); font-size: 14.5px; line-height: 1.78; }
+.log-item strong { color: var(--ink); }
+
+details { border-top: 1px solid var(--line); margin-top: 22px; }
+summary { padding: 16px 0; cursor: pointer; color: var(--accent); font-weight: 620; font-size: 15px; }
+.tech-grid { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding-bottom: 12px; font-size: 13.5px; color: var(--soft); }
+.tech-link { color: var(--accent); font-weight: 600; }
+.tech-link:hover { text-decoration: underline; }
+.hash-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 14px; border-radius: 12px; background: var(--paper); border: 1px solid var(--line);
+  font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--soft);
+  margin-bottom: 14px;
+}
+.hash-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.copy-btn {
+  flex: none; padding: 4px 10px; border-radius: 8px;
+  background: var(--page); border: 1px solid var(--line); color: var(--accent);
+  font: 600 12px system-ui, sans-serif;
+}
+
+footer { padding-block: 28px; border-top: 1px solid var(--line); gap: 16px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
+footer div { display: flex; gap: 22px; }
+footer a:hover { color: var(--accent); }
+
+dialog {
+  background: var(--page); color: var(--ink);
+  width: min(92vw, 520px); border: 1px solid var(--line);
+  border-radius: 24px; padding: 18px 20px 22px;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, .42);
+}
+dialog::backdrop { background: rgba(10, 12, 16, .72); }
+dialog .row { margin-bottom: 14px; }
+#shot-dialog img { max-height: 76dvh; margin: auto; border-radius: 18px; }
+#scan-sheet { width: min(92vw, 420px); text-align: center; }
+#scan-sheet img { width: min(70vw, 240px); height: auto; margin: 10px auto 14px; background: #fff; padding: 10px; border-radius: 14px; border: 1px solid var(--line); }
+#scan-sheet p { font-size: 14px; color: var(--soft); }
+[hidden] { display: none !important; }
+
+@media (max-width: 980px) {
+  .wrap { width: 91%; }
+  .hero { grid-template-columns: 48% 48%; }
+  .features { grid-template-columns: 48% 48%; }
+  .tools, nav { gap: 18px; }
+}
+@media (max-width: 767px) {
+  .wrap { width: calc(100% - 36px); max-width: 520px; }
+  .bar { height: 68px; }
+  .brand { font-size: 18px; gap: 8px; flex: none; }
+  .brand img { width: 32px; height: 32px; }
+  #menu { display: grid; }
+  .tools { gap: 8px; flex: none; }
+  .icon { width: 38px; height: 38px; }
+  .share { margin-right: 0; }
+  nav {
+    display: none; position: absolute; top: 62px; right: 0;
+    background: var(--page); border: 1px solid var(--line);
+    padding: 8px; border-radius: 18px; min-width: 150px;
+    box-shadow: 0 12px 32px rgba(var(--shadow), .22);
+  }
+  nav.open { display: grid; gap: 0; }
+  nav a, .nav-btn { padding: 10px 18px; justify-content: flex-start; }
+  .hero, .features { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .hero { padding: 20px 0 36px; }
+  h1 { font-size: clamp(36px, 10.2vw, 50px); margin: 12px 0 14px; }
+  .intro { font-size: 15px; line-height: 1.72; max-width: 100%; }
+  .dl-box { max-width: 100%; margin-top: 18px; }
+  .os-tabs { gap: 2px; max-width: 100%; }
+  .os-tab { font-size: 13px; padding-inline: 4px; gap: 4px; min-width: 0; }
+  .os-panel { min-height: 0; }
+  .action { gap: 12px; }
+  .btn-primary { flex: 1 1 auto; min-width: 0; min-height: 50px; font-size: 15px; padding: 10px 14px; }
+  .demo-link { font-size: 14px; }
+  .os-meta { font-size: 12.5px; }
+  .scan-open { display: none; }
+  .player-shell { transform: none; padding: 20px 16px 16px; }
+  .player-shell:hover { transform: none; }
+  .p-lyrics { min-height: 144px; padding: 10px 4px 12px; gap: 7px; }
+  .p-lyrics .l-now { font-size: 19px; }
+  .scores { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 24px; }
+  .scores > div:nth-child(odd) { border: 0; padding: 0; }
+  .scores > div:nth-child(even) { padding-left: 10%; }
+  .block { padding-block: 44px; }
+  .log-list { columns: 1; }
+  .phone-frame { width: min(100%, 248px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { animation: none !important; transition: none !important; }
+}
+  </style>
+</head>
+<body id="top">
+<div id="wechat-tip" class="wechat-tip">请点微信右上角「···」，选择「在浏览器中打开」后下载安装包。</div>
+<main>
+  <div class="mast">
+    <header class="wrap bar row">
+      <a class="brand" href="#top">
+        <img src="media/logo.webp" width="38" height="38" alt="">
+        简听
+      </a>
+      <div class="tools">
+        <nav id="navigation" aria-label="主导航">
+          <a href="#download">下载</a>
+          <button type="button" class="nav-btn" data-open-scan>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM21 14v3m-7 4h3m4-1v1"/></svg>
+            扫码安装
+          </button>
+          <a href="#features">亮点体验</a>
+          <a href="#install">使用指南</a>
+          <a href="#changes">更新记录</a>
+        </nav>
+        <div class="share">
+          <button type="button" class="icon" id="share" aria-label="复制当前页面链接" title="复制链接">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>
+          </button>
+          <div id="notice" role="status" hidden><span></span><input readonly aria-label="分享链接" hidden></div>
+        </div>
+        <button type="button" class="icon" id="theme-toggle" aria-label="切换深浅色主题">
+          <svg id="theme-icon" viewBox="0 0 24 24" aria-hidden="true"></svg>
+        </button>
+        <button type="button" class="icon" id="menu" aria-controls="navigation" aria-expanded="false" aria-label="打开菜单">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="wrap hero">
+      <div>
+        <div class="tag">
+          <span class="pill" id="ver-pill">v2.5.0</span>
+          零广告 · 离线纯净听歌
+        </div>
+        <h1>
+          <span id="lead">把喜欢的歌</span><br>
+          <span class="accent-line">
+            <span id="promise">安静留在手里</span>
+            <svg viewBox="0 0 340 14" class="underline" aria-hidden="true" preserveAspectRatio="none"><path d="M2 11 Q137 -7 335 6 Q343 9 336 10 Q161 3 3 14Z"/></svg>
+          </span>
+        </h1>
+        <p class="intro">
+          <span id="benefit">打开即听本地歌曲，大字歌词跟随呼吸，没有开屏广告与会员弹窗，也不用担心网络中断。</span>
+        </p>
+
+        <div class="dl-box" id="download">
+          <div class="os-tabs" role="group" aria-label="选择设备">
+            <button type="button" class="os-tab" data-os="android" aria-pressed="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M10.5 17.5h3"/></svg>
+              Android
+            </button>
+            <button type="button" class="os-tab" data-os="ios" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.8"/><path d="M10.5 5.5h3"/></svg>
+              iPhone
+            </button>
+            <button type="button" class="os-tab" data-os="mac" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>
+              Mac 同步
+            </button>
+          </div>
+
+          <div class="os-panel active" id="panel-android">
+            <div class="action">
+              <button type="button" class="btn-primary" id="dl-android">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                <span id="dl-android-text">极速下载 Android 版</span>
+              </button>
+              <a class="demo-link" href="#features">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path fill="currentColor" stroke="none" d="M10 8.5l6 3.5-6 3.5z"/></svg>
+                看界面
+              </a>
+            </div>
+            <p class="os-meta"><span id="apk-meta">v2.5.0 · 178 KB</span> · Android 8.0+ · 覆盖安装保留曲库</p>
+          </div>
+
+          <div class="os-panel" id="panel-ios">
+            <div class="action">
+              <a class="btn-primary" href="#install" data-jump-guide="ios">
+                查看 iPhone 安装说明
+              </a>
+            </div>
+            <p class="os-meta">原生 SwiftUI 打造，支持 iOS 17 及以上。同样纯净离线，与 Mac 共用一套曲库。</p>
+          </div>
+
+          <div class="os-panel" id="panel-mac">
+            <div class="action">
+              <a class="btn-primary" href="#install" data-jump-guide="mac">
+                了解电脑同步方式
+              </a>
+            </div>
+            <p class="os-meta">插线或同局域网 Wi-Fi 即可双向同步音乐、歌词与喜欢记录，还能离线制作伴奏。</p>
+          </div>
+
+          <div class="progress-wrap" id="progress-wrap" role="status">
+            <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill"></div></div>
+            <div id="progress-text">正在准备下载…</div>
+          </div>
+
+          <button type="button" class="scan-open" data-open-scan aria-label="放大 Android 安装二维码">
+            <img src="media/install-android.png" width="72" height="72" alt="Android 下载二维码">
+            <span><strong>手机扫码安装</strong><small>点击放大二维码 ↗</small></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="stage" aria-label="播放器场景演示">
+        <svg class="glow-wave" viewBox="0 0 420 260" aria-hidden="true">
+          <path d="M-20 190 C60 40, 170 20, 230 100 C290 180, 360 140, 440 30" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 9" opacity=".28" fill="none"/>
+          <circle cx="355" cy="52" r="4.5" fill="var(--accent)" opacity=".38"/>
+        </svg>
+
+        <div class="player-shell" id="player-shell">
+          <div class="p-top">
+            <div class="p-cover" id="p-cover"></div>
+            <div class="p-meta">
+              <div class="p-title" id="p-title">夏夜的风</div>
+              <div class="p-artist" id="p-artist">林深 · 晚风来信</div>
+            </div>
+            <span class="p-heart" id="p-heart" aria-hidden="true">♥</span>
+          </div>
+
+          <div class="p-mode" aria-hidden="true">
+            <span id="p-orig" class="on">原唱</span>
+            <span id="p-acc">伴奏</span>
+          </div>
+
+          <div class="p-badge" id="p-badge">
+            <svg viewBox="0 0 24 24" style="width:15px;height:15px" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            耳机已断开 · 已暂停保护隐私
+          </div>
+
+          <div class="p-lyrics" id="p-lyrics">
+            <div class="l-far">把白天的喧嚣轻轻抚平</div>
+            <div class="l-near">耳机里响起熟悉的旋律</div>
+            <div class="l-now">夏夜的风吹过窗台<small>带走了疲惫与等待</small></div>
+            <div class="l-near">不用赶路也不用去猜</div>
+            <div class="l-far">此刻只要安心听歌就好</div>
+          </div>
+
+          <div class="p-bar"><i id="p-prog"></i></div>
+          <div class="p-times"><span id="p-cur">01:28</span><span id="p-tot">03:46</span></div>
+
+          <div class="p-controls" aria-hidden="true">
+            <svg viewBox="0 0 24 24" style="width:20px;height:20px;opacity:.7"><path d="M17 2l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            <svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:currentColor;stroke:none"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            <span class="p-play" id="p-play">
+              <svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+            </span>
+            <svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:currentColor;stroke:none"><path d="M16 6h2v12h-2zm-10 0l8.5 6L6 18z"/></svg>
+            <svg viewBox="0 0 24 24" style="width:20px;height:20px;opacity:.7"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          </div>
+        </div>
+
+        <div class="scene-wrap">
+          <div class="scene-pills" role="group" aria-label="体验使用场景">
+            <button type="button" data-scene="listen" aria-pressed="true">沉浸听歌</button>
+            <button type="button" data-scene="sing" aria-pressed="false">原唱切伴奏</button>
+            <button type="button" data-scene="privacy" aria-pressed="false">耳机隐私锁</button>
+          </div>
+          <p class="scene-note" id="scene-note" aria-live="polite">背景随专辑封面柔和晕染，双语歌词主次分明，点一下即可跳到那一句。</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="wrap block">
+    <div class="section-title">为什么每天打开简听</div>
+    <h2>把多余的都拿掉，只留好听</h2>
+    <div class="scores">
+      <div>
+        <strong id="stat-size">178 KB</strong>
+        <span>轻若无物</span>
+        <small>不到半张照片大小，点开就响，不拖慢手机。</small>
+      </div>
+      <div>
+        <strong>0 广告</strong>
+        <span>完全安静</span>
+        <small>没有开屏倒计时，没有弹框推荐，也没有付费墙。</small>
+      </div>
+      <div>
+        <strong>100% 离线</strong>
+        <span>稳稳留在本地</span>
+        <small>地铁、飞行或信号不好的地方，歌曲和歌词照常播放。</small>
+      </div>
+      <div>
+        <strong>三端互通</strong>
+        <span>换设备不断档</span>
+        <small>Android、iPhone 与 Mac 共享曲库、歌词和红心记录。</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap block" id="features">
+    <div class="features">
+      <div>
+        <div class="section-title">亮点与真机界面</div>
+        <h2>每一处细节，都为听歌顺手</h2>
+        <button type="button" class="choice" aria-pressed="true" data-src="media/shot-lyrics.webp" data-caption="全屏双语歌词 · 背景随封面自动晕染，顶部一键红心收藏">
+          <strong>专辑封面流光与双语歌词 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></strong>
+          <span>自动读取歌曲内嵌封面，把氛围色温柔铺满全屏背景。歌词带上下柔和渐隐与远近层次，外文歌词主句与译文自动分层，看久了也不累眼。</span>
+        </button>
+        <button type="button" class="choice" aria-pressed="false" data-src="media/shot-sing.webp" data-caption="唱歌模式 · 同一进度无缝切换原唱与本地伴奏">
+          <strong>同进度一键切换原唱与伴奏 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></strong>
+          <span>想跟着哼两句？点一下顶部「伴奏」，就在当前这一秒无缝切到纯伴奏；如果这首歌还没准备好伴奏，会温柔提醒并继续播放原唱，绝不会乱跳到别的歌。</span>
+        </button>
+        <button type="button" class="choice" aria-pressed="false" data-src="media/shot-home.webp" data-caption="清爽首页 · 封面唱片卡片、清晰分类与顺手划动操作">
+          <strong>清爽首页，右划喜欢左划管理 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></strong>
+          <span>首页直接呈现正在播放的封面卡片、全部/中文/英文/纯音乐分类和曲库列表。右划红心收藏，左划减少推荐或删除（删除前始终二次确认）。</span>
+        </button>
+        <button type="button" class="choice" aria-pressed="false" data-src="media/shot-search.webp" data-caption="瞬时搜索 · 本地秒出结果，没有找到一键转在线">
+          <strong>本地秒搜，没有就一键转在线 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></strong>
+          <span>打开搜索框立刻过滤本地歌曲；点一下歌词页歌手名，就能看到这位歌手在你手机里的全部歌。本地没找到时，一键切到在线搜索并下载保存。</span>
+        </button>
+        <button type="button" class="choice" aria-pressed="false" data-src="media/shot-home.webp" data-caption="日常守护 · 耳机断开自动锁定、柔化淡入淡出与睡眠定时">
+          <strong>耳机断开即锁，绝不突然外放 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></strong>
+          <span>通话或语音消息结束后自动回到原进度；耳机一断开立刻暂停锁定，没有重新确认耳机前不会突然从外放响起。睡前在菜单里设个定时，最后 10 秒慢慢安静下来。</span>
+        </button>
+        <button type="button" class="choice" aria-pressed="false" data-src="media/shot-lyrics.webp" data-caption="桌面与每日尝鲜 · 大号双行歌词小组件与 Wi-Fi 每日 5 首探索">
+          <strong>桌面歌词卡片与每日 5 首尝鲜 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></strong>
+          <span>把小组件拉大就能在桌面看到封面、两行实时歌词和红心按钮，下拉控制中心也有原生开关。打开「今日尝鲜」只在 Wi-Fi 下每天准备 5 首新歌，喜欢就一键保留。</span>
+        </button>
+      </div>
+
+      <div class="gallery">
+        <button type="button" class="phone-frame" id="open-shot" aria-label="点击放大查看应用截图">
+          <img id="shot" src="media/shot-lyrics.webp" alt="简听全屏双语歌词界面">
+        </button>
+        <small id="shot-caption">全屏双语歌词 · 背景随封面自动晕染，顶部一键红心收藏（点击放大）</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="guide block" id="install">
+    <div class="wrap">
+      <div class="section-title">三步上手</div>
+      <h2>怎么开始使用简听？</h2>
+      <div class="os-tabs" role="group" aria-label="选择指南">
+        <button type="button" class="os-tab active" data-guide="android" aria-pressed="true">Android</button>
+        <button type="button" class="os-tab" data-guide="ios" aria-pressed="false">iPhone</button>
+        <button type="button" class="os-tab" data-guide="mac" aria-pressed="false">Mac 同步</button>
+      </div>
+
+      <ol class="steps" id="guide-android">
+        <li><b>01</b><div><strong>下载并允许安装</strong><p>点击上方「极速下载」按钮或用手机扫码。首次安装时，按系统提示开启“允许安装来自此来源的应用”即可。</p></div></li>
+        <li><b>02</b><div><strong>放入你喜欢的歌</strong><p>允许读取音频权限后，把音乐放进手机的 <code>Music/SimpleMusic</code> 文件夹，或在应用内点击「搜索音乐」下载。歌词会自动联网匹配并离线保存。</p></div></li>
+        <li><b>03</b><div><strong>以后自动保持最新</strong><p>连接 Wi-Fi 时应用会在后台自动准备好新版本，发现更新时顶部会温柔提示；长按左上角「简听」标题也可随时手动检查更新，覆盖升级不丢任何数据。</p></div></li>
+      </ol>
+
+      <ol class="steps" id="guide-mac" hidden>
+        <li><b>01</b><div><strong>插上数据线或连同一 Wi-Fi</strong><p>用 USB 线将手机连上 Mac，让手机和电脑上的 <code>Music/简听曲库</code> 自动双向核对新增歌曲与歌词，哪边删了都不会把另一边误删。</p></div></li>
+        <li><b>02</b><div><strong>把音量调到一样舒服</strong><p>电脑端可以提前分析每首歌的响度，切换不同年代的专辑时不再忽大忽小，也不用频繁伸手按音量键。</p></div></li>
+        <li><b>03</b><div><strong>喜欢过的歌，顺便做好伴奏</strong><p>你点过红心的歌可以一键排队在电脑本地分离伴奏，下次同步回手机，打开全屏歌词就能直接切伴奏开唱。</p></div></li>
+      </ol>
+
+      <ol class="steps" id="guide-ios" hidden>
+        <li><b>01</b><div><strong>通过个人设备安装</strong><p>iPhone 原生版支持 iOS 17 及以上，目前通过个人签名工具从源码安装到设备，与 Android 共用同一套电脑曲库。</p></div></li>
+        <li><b>02</b><div><strong>同样干净、同样安心</strong><p>支持锁屏与控制中心封面、耳机断开自动暂停锁定、左划管理歌曲、右划红心喜欢，以及全屏歌词左右划切歌。</p></div></li>
+        <li><b>03</b><div><strong>跨设备同步红心与歌词</strong><p>连上 Mac 后自动同步音乐、歌词冲突副本以及红心与分类偏好，在两部手机间自由切换也不丢听歌习惯。</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="wrap block" id="changes">
+    <div class="section-title">持续打磨</div>
+    <h2>最近变得更好用的地方</h2>
+    <div class="latest-card">
+      <h3><span class="pill" id="log-ver">v2.5.0</span> <span id="log-title">音量更均匀、跨端更好同步</span></h3>
+      <p id="log-notes">正在获取最新更新说明…</p>
+    </div>
+
+    <div class="log-list">
+      <div class="log-item"><strong>尝鲜更省心 · v2.4.0：</strong>每日尝鲜卡片直接写明推荐理由，全屏歌词底部新增「放弃 / 保留到曲库」按钮；搜索页打开即搜，本地没有一键转在线；桌面小组件拉大可看双行歌词并直接点红心。</div>
+      <div class="log-item"><strong>更好看也更柔和 · v2.3.0：</strong>新增专辑封面流光主题、上下渐隐与双语分层歌词、全屏一键红心按钮、起停柔化淡入淡出，以及轻量睡前定时关闭。</div>
+      <div class="log-item"><strong>自动保持最新 · v2.2.0：</strong>上线独立官网与双线路自动更新，长按左上角「简听」即可检查更新；无新版本时界面保持零打扰。</div>
+      <div class="log-item"><strong>随时随地好控制 · v2.1.6：</strong>新增下拉控制中心快捷开关、桌面音乐卡片与锁屏实时歌词，点一下直达全屏歌词页。</div>
+    </div>
+
+    <details id="tech-details">
+      <summary>校验值与备用下载线路</summary>
+      <div class="hash-row" id="hash-row" hidden>
+        <span id="hash-text"></span>
+        <button type="button" class="copy-btn" id="copy-hash">复制</button>
+      </div>
+      <div class="tech-grid" id="mirror-links">
+        <a class="tech-link" id="link-pages" href="https://github.com/xzqttt/jianting-releases/releases" target="_blank" rel="noopener">全部历史版本</a>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer class="wrap">
+  <a href="#top"><strong>简听</strong> · 安静离线听歌 ↑</a>
+  <div>
+    <a href="#download">下载应用</a>
+    <a href="#features">亮点体验</a>
+    <a href="#install">使用指南</a>
+    <a href="#changes">更新记录</a>
+  </div>
+</footer>
+
+<dialog id="shot-dialog" aria-labelledby="shot-dialog-title">
+  <div class="row">
+    <strong id="shot-dialog-title">界面预览</strong>
+    <button type="button" class="icon" data-close-dialog aria-label="关闭预览">×</button>
+  </div>
+  <img id="shot-dialog-img" src="" alt="">
+</dialog>
+
+<dialog id="scan-sheet" aria-labelledby="scan-heading">
+  <div class="row">
+    <strong id="scan-heading">扫码安装简听</strong>
+    <button type="button" class="icon" data-close-dialog aria-label="关闭二维码" autofocus>×</button>
+  </div>
+  <img src="media/install-android.png" alt="Android 下载二维码">
+  <p>用手机相机或浏览器扫码，打开后点击「极速下载 Android 版」。<br>微信内扫码请点右上角「在浏览器中打开」。</p>
+</dialog>
+
+<script>
+(function () {
+  var byId = function (id) { return document.getElementById(id); };
+  var all = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
+
+  if (/MicroMessenger/i.test(navigator.userAgent)) {
+    byId('wechat-tip').style.display = 'block';
+  }
+
+  // Theme toggle
+  var sunSvg = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>';
+  var moonSvg = '<path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/>';
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    byId('theme-icon').innerHTML = t === 'dark' ? sunSvg : moonSvg;
+    var meta = byId('meta-theme-color');
+    if (meta) meta.setAttribute('content', t === 'dark' ? '#101419' : '#f6f3ee');
+  }
+  applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  byId('theme-toggle').onclick = function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('jianting_theme', next); } catch (e) {}
+    applyTheme(next);
+  };
+
+  // Mobile nav menu
+  function setMenu(open) {
+    byId('navigation').classList.toggle('open', open);
+    byId('menu').setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  byId('menu').onclick = function () { setMenu(byId('menu').getAttribute('aria-expanded') !== 'true'); };
+  document.addEventListener('click', function (e) { if (!e.target.closest('#menu') && !e.target.closest('#navigation')) setMenu(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setMenu(false); byId('notice').hidden = true; } });
+  all('#navigation a').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
+
+  // OS download tabs
+  function selectOs(os) {
+    all('.dl-box .os-tab').forEach(function (b) {
+      var on = b.dataset.os === os;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    all('.os-panel').forEach(function (p) { p.classList.toggle('active', p.id === 'panel-' + os); });
+  }
+  all('.dl-box .os-tab').forEach(function (b) { b.onclick = function () { selectOs(b.dataset.os); }; });
+
+  // Guide tabs
+  function selectGuide(g) {
+    all('.guide .os-tab').forEach(function (b) {
+      var on = b.dataset.guide === g;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    all('.steps').forEach(function (el) { el.hidden = el.id !== 'guide-' + g; });
+  }
+  all('.guide .os-tab').forEach(function (b) { b.onclick = function () { selectGuide(b.dataset.guide); }; });
+  all('[data-jump-guide]').forEach(function (a) {
+    a.addEventListener('click', function () { selectGuide(a.dataset.jumpGuide); });
+  });
+
+  var ua = navigator.userAgent;
+  if (new URLSearchParams(location.search).get('os') === 'android') selectOs('android');
+  else if (/iPhone|iPad|iPod/i.test(ua)) { selectOs('ios'); selectGuide('ios'); }
+  else if (/Macintosh|Mac OS X/i.test(ua) && !/Android/i.test(ua)) { selectOs('android'); }
+  else selectOs('android');
+
+  // Interactive Hero Player Stage
+  var sceneData = {
+    listen: {
+      lead: '把喜欢的歌', promise: '安静留在手里',
+      benefit: '打开即听本地歌曲，大字歌词跟随呼吸，没有开屏广告与会员弹窗，也不用担心网络中断。',
+      top: '#3b2418', bot: '#14171c',
+      cover: 'radial-gradient(circle at 35% 30%, #f8be80 0%, #c65c2a 48%, #241a22 100%)',
+      title: '夏夜的风', artist: '林深 · 晚风来信', heart: '♥', acc: false, privacy: false, prog: '42%', cur: '01:28', tot: '03:46',
+      lyrics: '<div class="l-far">把白天的喧嚣轻轻抚平</div><div class="l-near">耳机里响起熟悉的旋律</div><div class="l-now">夏夜的风吹过窗台<small>带走了疲惫与等待</small></div><div class="l-near">不用赶路也不用去猜</div><div class="l-far">此刻只要安心听歌就好</div>',
+      note: '背景随专辑封面柔和晕染，双语歌词主次分明，点一下即可跳到那一句。'
+    },
+    sing: {
+      lead: '想跟着唱时', promise: '一点就能切伴奏',
+      benefit: '原唱与本地伴奏在同一秒无缝切换，大字同步歌词看得清清楚楚，一个人练歌也自在。',
+      top: '#18373d', bot: '#12161c',
+      cover: 'radial-gradient(circle at 35% 30%, #8ae0c6 0%, #248074 52%, #14222a 100%)',
+      title: '海边慢跑', artist: '苏澄 · 伴奏已就绪', heart: '♥', acc: true, privacy: false, prog: '61%', cur: '02:04', tot: '03:22',
+      lyrics: '<div class="l-far">天边刚亮起一层浅浅的蓝</div><div class="l-near">潮水沿着海岸线慢慢退去</div><div class="l-now">戴上耳机迈开轻松的步子<small>仅伴奏模式 · 跟唱进度实时同步</small></div><div class="l-near">把今天的心情留给风和海</div><div class="l-far">不用赶路，慢慢唱完这首歌</div>',
+      note: '没准备好伴奏的歌曲会温柔提醒并继续播放原唱，绝不会突然跳去下一首。'
+    },
+    privacy: {
+      lead: '耳机一断开', promise: '绝不突然外放',
+      benefit: '地铁里或办公室里不小心扯掉耳机？简听立刻暂停锁定，确认戴好耳机前不会响出一声。',
+      top: '#2d2438', bot: '#12151a',
+      cover: 'radial-gradient(circle at 35% 30%, #caaee8 0%, #5c4876 52%, #14141e 100%)',
+      title: 'Midnight Coffee', artist: 'Noah Lin · 已暂停保护隐私', heart: '♡', acc: false, privacy: true, prog: '28%', cur: '01:02', tot: '03:38',
+      lyrics: '<div class="l-far">Streetlights hum along the avenue</div><div class="l-near">Raindrops trace a rhythm on the glass</div><div class="l-now">Steam rises slow from a quiet cup<small>热气从安静的杯口缓缓升起</small></div><div class="l-near">No rush tonight, just let it play</div><div class="l-far">Every chord feels closer in the dark</div>',
+      note: '通话或语音结束后自动接回原进度；若期间耳机断开，仍会保持静音等待你确认。'
+    }
+  };
+  var sceneOrder = ['listen', 'sing', 'privacy'];
+  var currentScene = 'listen';
+  function applyScene(key) {
+    var s = sceneData[key] || sceneData.listen;
+    currentScene = key;
+    byId('lead').textContent = s.lead;
+    byId('promise').textContent = s.promise;
+    byId('benefit').textContent = s.benefit;
+    var shell = byId('player-shell');
+    shell.style.setProperty('--stage-top', s.top);
+    shell.style.setProperty('--stage-bot', s.bot);
+    shell.classList.toggle('is-privacy', s.privacy);
+    byId('p-cover').style.background = s.cover;
+    byId('p-title').textContent = s.title;
+    byId('p-artist').textContent = s.artist;
+    byId('p-heart').textContent = s.heart;
+    byId('p-orig').classList.toggle('on', !s.acc);
+    byId('p-acc').classList.toggle('on', s.acc);
+    byId('p-lyrics').innerHTML = s.lyrics;
+    byId('p-prog').style.width = s.prog;
+    byId('p-cur').textContent = s.cur;
+    byId('p-tot').textContent = s.tot;
+    byId('p-play').innerHTML = s.privacy
+      ? '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>'
+      : '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
+    byId('scene-note').textContent = s.note;
+    all('.scene-pills button').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.scene === key ? 'true' : 'false');
+    });
+  }
+  all('.scene-pills button').forEach(function (b) { b.onclick = function () { applyScene(b.dataset.scene); }; });
+  var initScene = new URLSearchParams(location.search).get('scene');
+  if (initScene && sceneData[initScene]) applyScene(initScene);
+
+  // Share button
+  var noticeTimer;
+  byId('share').onclick = async function () {
+    var link = new URL(location.pathname, location.origin);
+    link.searchParams.set('scene', currentScene);
+    var notice = byId('notice'), span = notice.querySelector('span'), input = notice.querySelector('input');
+    clearTimeout(noticeTimer);
+    input.hidden = true;
+    try {
+      await navigator.clipboard.writeText(link.href);
+      span.textContent = '已复制分享链接';
+      notice.hidden = false;
+      noticeTimer = setTimeout(function () { notice.hidden = true; }, 2400);
+    } catch (e) {
+      span.textContent = '请手动复制链接';
+      input.value = link.href;
+      input.hidden = false;
+      notice.hidden = false;
+      input.select();
+    }
+  };
+
+  // Interactive feature accordion + real screenshot gallery
+  var shotImg = byId('shot'), shotCap = byId('shot-caption');
+  all('.choice').forEach(function (btn) {
+    btn.onclick = function () {
+      all('.choice').forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      shotImg.src = btn.dataset.src;
+      shotImg.alt = btn.dataset.caption;
+      shotCap.textContent = btn.dataset.caption + '（点击放大）';
+    };
+  });
+
+  // Dialogs
+  var shotDialog = byId('shot-dialog'), scanSheet = byId('scan-sheet');
+  byId('open-shot').onclick = function () {
+    byId('shot-dialog-img').src = shotImg.src;
+    byId('shot-dialog-img').alt = shotImg.alt;
+    byId('shot-dialog-title').textContent = shotCap.textContent.replace('（点击放大）', '');
+    shotDialog.showModal();
+  };
+  all('[data-open-scan]').forEach(function (el) {
+    el.onclick = function () { setMenu(false); scanSheet.showModal(); };
+  });
+  [shotDialog, scanSheet].forEach(function (dlg) {
+    dlg.querySelector('[data-close-dialog]').onclick = function () { dlg.close(); };
+    dlg.onclick = function (e) {
+      if (e.target !== dlg) return;
+      var r = dlg.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close();
+    };
+  });
+
+  // Manifest loader + fast verified download (TOS .bin -> fallback Pages .apk)
+  var manifest = null;
+  function fmtSize(bytes) {
+    if (!bytes || bytes <= 0) return '178 KB';
+    return bytes < 1024 * 1024 ? Math.round(bytes / 1024) + ' KB' : (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+  async function sha256Hex(buf) {
+    var d = await crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(d)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+  }
+  var ready = fetch('./manifest.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (data) {
+      manifest = data;
+      var apk = data.apk || {};
+      var ver = 'v' + (data.version || '2.5.0');
+      var sz = fmtSize(apk.bytes);
+      byId('ver-pill').textContent = ver;
+      byId('log-ver').textContent = ver;
+      byId('stat-size').textContent = sz;
+      byId('apk-meta').textContent = ver + ' · ' + sz;
+      byId('dl-android-text').textContent = '极速下载 ' + ver;
+      byId('log-title').textContent = apk.release_title || '持续打磨体验';
+      byId('log-notes').textContent = apk.release_notes || '体验优化与稳定性改进。';
+
+      if (apk.sha256) {
+        byId('hash-row').hidden = false;
+        byId('hash-text').textContent = 'SHA-256: ' + apk.sha256;
+        byId('copy-hash').onclick = function () {
+          var self = this;
+          navigator.clipboard && navigator.clipboard.writeText(apk.sha256);
+          self.textContent = '已复制';
+          setTimeout(function () { self.textContent = '复制'; }, 1800);
+        };
+      }
+      var links = [];
+      if (apk.pages_url) links.push('<a class="tech-link" href="' + apk.pages_url + '" download="' + (apk.filename || 'jianting.apk') + '">Pages 直链</a>');
+      if (apk.github_url) links.push('<a class="tech-link" href="' + apk.github_url + '" target="_blank" rel="noopener">GitHub Release</a>');
+      if (apk.mirror_ghfast) links.push('<a class="tech-link" href="' + apk.mirror_ghfast + '" target="_blank" rel="noopener">国内镜像 1</a>');
+      if (apk.mirror_ghproxy) links.push('<a class="tech-link" href="' + apk.mirror_ghproxy + '" target="_blank" rel="noopener">国内镜像 2</a>');
+      links.push('<a class="tech-link" href="https://github.com/xzqttt/jianting-releases/releases" target="_blank" rel="noopener">全部历史版本</a>');
+      byId('mirror-links').innerHTML = links.join(' · ');
+    })
+    .catch(function () {
+      byId('log-notes').textContent = '暂时未能加载最新说明，点击「极速下载」仍可获取最新版本。';
+    });
+
+  var dlBtn = byId('dl-android'), pWrap = byId('progress-wrap'), pFill = byId('progress-fill'), pText = byId('progress-text');
+  dlBtn.onclick = async function () {
+    dlBtn.disabled = true;
+    pWrap.style.display = 'block';
+    pFill.style.width = '10%';
+    pText.textContent = '正在连接高速通道…';
+    try { await ready; } catch (e) {}
+    var apk = (manifest && manifest.apk) || {};
+    var fallback = apk.pages_url || apk.github_url || apk.mirror_ghfast || 'https://github.com/xzqttt/jianting-releases/releases';
+    var fname = apk.filename || ('jianting-' + (manifest && manifest.version || 'latest') + '.apk');
+    try {
+      if (!apk.tos_url || !window.crypto || !window.crypto.subtle) throw new Error('fallback');
+      var resp = await fetch(apk.tos_url, { cache: 'no-store' });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      var total = apk.bytes || Number(resp.headers.get('Content-Length') || 0);
+      var buf;
+      if (resp.body && resp.body.getReader && total > 0) {
+        var reader = resp.body.getReader(), parts = [], got = 0;
+        while (true) {
+          var step = await reader.read();
+          if (step.done) break;
+          parts.push(step.value);
+          got += step.value.byteLength;
+          var pct = Math.min(98, Math.round(got * 100 / total));
+          pFill.style.width = pct + '%';
+          pText.textContent = '正在高速下载 ' + pct + '%…';
+        }
+        var merged = new Uint8Array(got), off = 0;
+        parts.forEach(function (c) { merged.set(c, off); off += c.byteLength; });
+        buf = merged.buffer;
+      } else {
+        buf = await resp.arrayBuffer();
+      }
+      if (apk.sha256 && await sha256Hex(buf) !== apk.sha256) throw new Error('校验未通过');
+      pFill.style.width = '100%';
+      pText.textContent = '校验通过，正在保存安装包…';
+      var blob = new Blob([buf], { type: 'application/vnd.android.package-archive' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = fname;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      pText.textContent = '下载完成，请打开 ' + fname + ' 安装';
+    } catch (err) {
+      pFill.style.width = '100%';
+      pText.textContent = '已切换备用下载通道…';
+      location.href = fallback;
+    } finally {
+      dlBtn.disabled = false;
+    }
+  };
+})();
+</script>
 </body>
 </html>

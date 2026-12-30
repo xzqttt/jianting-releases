@@ -13,7 +13,7 @@
     "github_url": "https://github.com/xzqttt/jianting-releases/releases/download/v2.5.0/jianting-2.5.0.apk",
     "mirror_ghfast": "https://ghfast.top/https://github.com/xzqttt/jianting-releases/releases/download/v2.5.0/jianting-2.5.0.apk",
     "mirror_ghproxy": "https://gh-proxy.com/https://github.com/xzqttt/jianting-releases/releases/download/v2.5.0/jianting-2.5.0.apk",
-    "release_title": "离线响度均衡、跨端偏好同步、局域网 Wi-Fi 同步与 iOS 端追齐",
-    "release_notes": "• 新增只衰减不放大的离线 LUFS 响度均衡（Mac ffmpeg 分析缓存 + Android 播放增益补偿），不同专辑切换不再忽大忽小。\n• 新增跨端喜欢/分类/听歌统计 LWW 双向同步（Android ↔ Mac ↔ iPhone）及已喜欢歌曲自动伴奏分离队列。\n• 新增零依赖、6 位一次性 PIN 鉴权的局域网 Wi-Fi 双向同步服务（复用 SHA-256 与三方 LRC 冲突账本），保持 Android 禁止明文流量安全红线。\n• iOS 原生端补齐锁屏/控制中心封面、耳机断开隐私锁与列表/歌词滑动手势。"
+    "release_title": "音量更均匀，跨设备更好同步，体验全面打磨",
+    "release_notes": "• 提前平衡不同专辑之间的音量，切歌不再忽大忽小，也不怕突然吵耳。\n• 手机和电脑连上后，自动合并红心喜欢、歌曲分类和听歌习惯；喜欢过的歌还能排队在电脑上做好伴奏。\n• 新增可选的局域网 Wi-Fi 同步，输入 6 位临时口令就能传歌和歌词，冲突版本自动保留不覆盖。\n• iPhone 版同步补齐锁屏封面、耳机断开自动暂停锁定，以及列表与歌词页滑动手势。"
   }
 }
