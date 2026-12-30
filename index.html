@@ -128,7 +128,7 @@
       <p class="lead">原生 Java + Android SDK 打造，零第三方运行时依赖，仅百余 KB。音乐完全本地离线播放，歌词多源自动匹配与缓存，搭配 Mac USB 双向增量同步与 Demucs 本地伴奏分离。</p>
       <div class="cta-row">
         <a class="btn-primary" id="btn-download" href="#downloads">下载 Android 安装包</a>
-        <a class="btn-ghost" id="btn-pages" href="#downloads">备用线路（Pages）</a>
+        <a class="btn-ghost" id="btn-pages" href="#downloads">国内加速镜像</a>
         <a class="btn-ghost" id="btn-github" href="https://github.com/xzqttt/jianting-releases/releases" target="_blank" rel="noopener">历史版本</a>
       </div>
       <div class="meta-line" id="meta-line">
@@ -211,13 +211,20 @@
           var pill = document.getElementById('top-pill');
           pill.innerHTML = '最新版本 <strong>v' + ver + '</strong> (b' + code + ')';
 
-          var primary = apk.tos_url || apk.pages_url || apk.github_url || '#';
+          var primary = apk.pages_url || apk.github_url || apk.mirror_ghfast || '#';
           var dl = document.getElementById('btn-download');
           dl.href = primary;
+          dl.setAttribute('download', apk.filename || ('jianting-' + ver + '.apk'));
           dl.textContent = '下载 Android v' + ver + (apk.bytes ? '（' + fmtSize(apk.bytes) + '）' : '');
 
           var pagesBtn = document.getElementById('btn-pages');
-          if (apk.pages_url) { pagesBtn.href = apk.pages_url; } else { pagesBtn.style.display = 'none'; }
+          var mirrorUrl = apk.mirror_ghfast || apk.mirror_ghproxy || apk.github_url;
+          if (mirrorUrl) {
+            pagesBtn.href = mirrorUrl;
+            pagesBtn.textContent = '国内加速镜像';
+          } else {
+            pagesBtn.style.display = 'none';
+          }
 
           var ghBtn = document.getElementById('btn-github');
           if (apk.github_url) { ghBtn.href = apk.github_url; ghBtn.textContent = 'GitHub Release 直链'; }
@@ -230,7 +237,9 @@
           var mirrors = [];
           if (apk.mirror_ghfast) mirrors.push('<a href="' + apk.mirror_ghfast + '">镜像线路 1 (ghfast)</a>');
           if (apk.mirror_ghproxy) mirrors.push('<a href="' + apk.mirror_ghproxy + '">镜像线路 2 (gh-proxy)</a>');
-          document.getElementById('mirrors').innerHTML = mirrors.length ? '备用镜像：' + mirrors.join(' · ') : '';
+          var mirrorHtml = mirrors.length ? '备用镜像：' + mirrors.join(' · ') + ' · ' : '';
+          mirrorHtml += '应用内自动更新优先使用火山引擎 TOS 国内直连通道';
+          document.getElementById('mirrors').innerHTML = mirrorHtml;
 
           if (apk.sha256) {
             var box = document.getElementById('hash-box');
